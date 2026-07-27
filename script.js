@@ -139,3 +139,59 @@ window.addEventListener('DOMContentLoaded', () => {
     }, 100);
   });
 });
+
+
+// ═══════════════════════════════════════════
+//   MARRIAGE VIDEO MODAL PLAYER
+// ═══════════════════════════════════════════
+const playVideoBtn = document.getElementById('play-video-btn');
+const videoModal = document.getElementById('video-modal');
+const closeVideoBtn = document.getElementById('close-video-btn');
+const videoModalBackdrop = document.getElementById('video-modal-backdrop');
+const marriageVideoPlayer = document.getElementById('marriage-video-player');
+
+function openMarriageVideo() {
+  if (!videoModal || !marriageVideoPlayer) return;
+  videoModal.classList.add('active');
+  videoModal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  
+  // Play video
+  const playPromise = marriageVideoPlayer.play();
+  if (playPromise !== undefined) {
+    playPromise.catch(error => {
+      console.log('Autoplay prevented or interrupted:', error);
+    });
+  }
+}
+
+function closeMarriageVideo() {
+  if (!videoModal || !marriageVideoPlayer) return;
+  videoModal.classList.remove('active');
+  videoModal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  
+  // Pause video and reset time
+  marriageVideoPlayer.pause();
+  marriageVideoPlayer.currentTime = 0;
+}
+
+if (playVideoBtn) {
+  playVideoBtn.addEventListener('click', openMarriageVideo);
+}
+
+if (closeVideoBtn) {
+  closeVideoBtn.addEventListener('click', closeMarriageVideo);
+}
+
+if (videoModalBackdrop) {
+  videoModalBackdrop.addEventListener('click', closeMarriageVideo);
+}
+
+// Close on Escape key press
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && videoModal && videoModal.classList.contains('active')) {
+    closeMarriageVideo();
+  }
+});
+

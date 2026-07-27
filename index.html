@@ -274,6 +274,30 @@
     </div>
   </footer>
 
+  <!-- ══════════════════════════════════════
+       FLOATING MARRIAGE VIDEO BUTTON & MODAL
+  ══════════════════════════════════════ -->
+  <button class="video-play-button" id="play-video-btn" aria-label="Play Marriage Video" title="Watch Marriage Video">
+    <svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="24px"><path d="M424.4 214.7L72.4 6.6C43.8-10.3 0 6.1 0 47.9V464c0 37.5 40.7 60.1 72.4 41.3l352-208c31.4-18.5 31.5-64.1 0-82.6z" fill="currentColor"></path></svg>
+  </button>
+
+  <!-- Video Modal Overlay -->
+  <div class="video-modal-overlay" id="video-modal" aria-hidden="true">
+    <div class="video-modal-backdrop" id="video-modal-backdrop"></div>
+    <div class="video-modal-container">
+      <button class="video-modal-close" id="close-video-btn" aria-label="Close Video">&times;</button>
+      <div class="video-header">
+        <span class="video-header-title">Vishu &amp; Kavya — Marriage Video</span>
+      </div>
+      <div class="video-wrapper">
+        <video id="marriage-video-player" controls preload="metadata" playsinline>
+          <source src="Marriage Video.mp4" type="video/mp4">
+          Your browser does not support playing this video format.
+        </video>
+      </div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>
