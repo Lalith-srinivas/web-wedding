@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════
-//   COUNTDOWN TIMER
+//   COUNTDOWN TIMER (Wedding Date: 02/11/2026 - November 2, 2026)
 // ═══════════════════════════════════════════
-const weddingDate = new Date('2026-03-12T08:00:00');
+const weddingDate = new Date('2026-11-02T09:00:00');
 
 function updateCountdown() {
   const now = new Date();
@@ -194,4 +194,92 @@ document.addEventListener('keydown', (e) => {
     closeMarriageVideo();
   }
 });
+
+
+// ═══════════════════════════════════════════
+//   SECTION 6: CONTACT FORM & WHATSAPP LOGIC
+// ═══════════════════════════════════════════
+const whatsappForm = document.getElementById('whatsapp-contact-form');
+
+if (whatsappForm) {
+  whatsappForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const brideInput    = document.getElementById('brideName');
+    const groomInput    = document.getElementById('groomName');
+    const dateInput     = document.getElementById('weddingDate');
+    const phoneInput    = document.getElementById('mobileNumber');
+    const locationInput = document.getElementById('weddingLocation');
+    const messageInput  = document.getElementById('message');
+
+    const bride    = brideInput ? brideInput.value.trim() : '';
+    const groom    = groomInput ? groomInput.value.trim() : '';
+    const date     = dateInput ? dateInput.value.trim() : '';
+    const phone    = phoneInput ? phoneInput.value.trim() : '';
+    const location = locationInput ? locationInput.value.trim() : '';
+    const message  = messageInput ? messageInput.value.trim() : '';
+
+    let isValid = true;
+    const requiredFields = [
+      { el: brideInput, val: bride },
+      { el: groomInput, val: groom },
+      { el: dateInput, val: date },
+      { el: phoneInput, val: phone },
+      { el: locationInput, val: location }
+    ];
+
+    requiredFields.forEach(item => {
+      if (!item.el) return;
+      const group = item.el.closest('.floating-group');
+      if (!item.val) {
+        isValid = false;
+        if (group) group.classList.add('has-error');
+      } else {
+        if (group) group.classList.remove('has-error');
+      }
+    });
+
+    if (!isValid) return;
+
+    // Construct formatted WhatsApp message
+    const formattedMsg = `Hello!\n\nI'm interested in creating a premium wedding invitation website.\n\nBride Name:\n${bride}\n\nGroom Name:\n${groom}\n\nWedding Date:\n${date}\n\nLocation:\n${location}\n\nPhone:\n${phone}\n\nMessage:\n${message || 'N/A'}`;
+
+    const encodedMsg = encodeURIComponent(formattedMsg);
+    const whatsappUrl = `https://wa.me/919989831499?text=${encodedMsg}`;
+
+    // Open WhatsApp URL in a new tab
+    window.open(whatsappUrl, '_blank');
+  });
+
+  // Clear error state on input
+  document.querySelectorAll('.floating-input').forEach(input => {
+    input.addEventListener('input', () => {
+      const group = input.closest('.floating-group');
+      if (group && input.value.trim() !== '') {
+        group.classList.remove('has-error');
+      }
+    });
+  });
+}
+
+
+// ═══════════════════════════════════════════
+//   SCROLL REVEAL OBSERVER (SECTION 6 & FOOTER)
+// ═══════════════════════════════════════════
+const contactRevealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in-view');
+      contactRevealObserver.unobserve(entry.target);
+    }
+  });
+}, {
+  threshold: 0.15,
+  rootMargin: '0px 0px -50px 0px'
+});
+
+document.querySelectorAll('.reveal-fade-up, .reveal-slide-left, .reveal-rise, .reveal-fade').forEach(el => {
+  contactRevealObserver.observe(el);
+});
+
 
