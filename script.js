@@ -142,6 +142,95 @@ window.addEventListener('DOMContentLoaded', () => {
 
 
 // ═══════════════════════════════════════════
+//   BACKGROUND AUDIO (TABALA & FLUTE)
+// ═══════════════════════════════════════════
+const bgAudio = document.getElementById('bg-audio');
+const musicToggleBtn = document.getElementById('music-toggle-btn');
+const audioBannerNotice = document.getElementById('audio-banner-notice');
+let wasMusicPlayingBeforeVideo = false;
+
+if (bgAudio) {
+  bgAudio.volume = 0.25;
+
+  function hideAudioNotice() {
+    if (audioBannerNotice) {
+      audioBannerNotice.style.opacity = '0';
+      setTimeout(() => { audioBannerNotice.style.display = 'none'; }, 400);
+    }
+  }
+
+  function showAudioNotice() {
+    if (audioBannerNotice && bgAudio.paused) {
+      audioBannerNotice.style.display = 'block';
+      audioBannerNotice.style.opacity = '1';
+    }
+  }
+
+  function tryAutoPlay() {
+    if (!bgAudio) return;
+    bgAudio.volume = 0.25;
+    const playPromise = bgAudio.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        if (musicToggleBtn) musicToggleBtn.classList.remove('paused');
+        hideAudioNotice();
+      }).catch(() => {
+        // Autoplay blocked by browser policy -> show notice until user touches screen
+        if (musicToggleBtn) musicToggleBtn.classList.add('paused');
+        showAudioNotice();
+      });
+    }
+  }
+
+  // Attempt automatic play immediately & on load
+  tryAutoPlay();
+  window.addEventListener('DOMContentLoaded', tryAutoPlay);
+  window.addEventListener('load', tryAutoPlay);
+
+  // User Activation Handler: Plays audio on ANY touch/click/tap anywhere on the screen
+  function handleAnyUserGesture(e) {
+    if (bgAudio && bgAudio.paused && !videoModal?.classList.contains('active')) {
+      bgAudio.volume = 0.25;
+      bgAudio.play().then(() => {
+        if (musicToggleBtn) musicToggleBtn.classList.remove('paused');
+        hideAudioNotice();
+      }).catch(err => console.log('Playback error:', err));
+    } else if (bgAudio && !bgAudio.paused) {
+      hideAudioNotice();
+    }
+  }
+
+  // Attach gesture listeners directly to window and document
+  ['pointerdown', 'touchstart', 'click', 'touchend', 'keydown'].forEach(evtType => {
+    window.addEventListener(evtType, handleAnyUserGesture, { capture: true, passive: true });
+    document.addEventListener(evtType, handleAnyUserGesture, { capture: true, passive: true });
+  });
+
+  // Direct tap on audio notice banner
+  if (audioBannerNotice) {
+    audioBannerNotice.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleAnyUserGesture(e);
+    });
+  }
+
+  // Toggle button click
+  if (musicToggleBtn) {
+    musicToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (bgAudio.paused) {
+        handleAnyUserGesture(e);
+      } else {
+        bgAudio.pause();
+        musicToggleBtn.classList.add('paused');
+        hideAudioNotice();
+      }
+    });
+  }
+}
+
+
+// ═══════════════════════════════════════════
 //   MARRIAGE VIDEO MODAL PLAYER
 // ═══════════════════════════════════════════
 const playVideoBtn = document.getElementById('play-video-btn');
@@ -152,6 +241,16 @@ const marriageVideoPlayer = document.getElementById('marriage-video-player');
 
 function openMarriageVideo() {
   if (!videoModal || !marriageVideoPlayer) return;
+  
+  // Pause background audio when video opens
+  if (bgAudio && !bgAudio.paused) {
+    wasMusicPlayingBeforeVideo = true;
+    bgAudio.pause();
+    if (musicToggleBtn) musicToggleBtn.classList.add('paused');
+  } else {
+    wasMusicPlayingBeforeVideo = false;
+  }
+
   videoModal.classList.add('active');
   videoModal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
@@ -174,6 +273,13 @@ function closeMarriageVideo() {
   // Pause video and reset time
   marriageVideoPlayer.pause();
   marriageVideoPlayer.currentTime = 0;
+
+  // Resume background audio if it was playing before video
+  if (bgAudio && wasMusicPlayingBeforeVideo) {
+    bgAudio.play().then(() => {
+      if (musicToggleBtn) musicToggleBtn.classList.remove('paused');
+    }).catch(err => console.log('Audio resume error:', err));
+  }
 }
 
 if (playVideoBtn) {
